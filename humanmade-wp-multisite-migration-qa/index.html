@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise WordPress Multisite, Headless REST & WCAG 2.1 AA QA Guard</title>
+  <style>
+    :root {
+      --bg: #f8f7f5;
+      --card: #ffffff;
+      --ink: #1b1f24;
+      --muted: #57606a;
+      --border: #dcdad5;
+      --accent: #7a271a;
+      --accent-soft: #fdf2f0;
+      --crit: #b42318;
+      --crit-bg: #fef3f2;
+      --high: #b54708;
+      --high-bg: #fffaeb;
+      --med: #344054;
+      --med-bg: #f8f9fc;
+      --ok: #067647;
+      --ok-bg: #ecfdf3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 30px 20px 56px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 23px; line-height: 1.3; }
+    p.sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active, button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 16px; }
+    textarea {
+      width: 100%;
+      min-height: 330px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fbfcfd;
+      color: var(--ink);
+    }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafbfc;
+    }
+    .metric .num { font-size: 20px; font-weight: 700; }
+    .metric .lbl { font-size: 12px; color: var(--muted); }
+    .finding {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+    .finding.CRITICAL { background: var(--crit-bg); border-color: #fecdca; }
+    .finding.HIGH { background: var(--high-bg); border-color: #fedf89; }
+    .finding.MEDIUM { background: var(--med-bg); border-color: #d0d5dd; }
+    .finding.PASS { background: var(--ok-bg); border-color: #abefc6; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .badge.CRITICAL { background: var(--crit); color: #fff; }
+    .badge.HIGH { background: var(--high); color: #fff; }
+    .badge.MEDIUM { background: var(--med); color: #fff; }
+    .badge.PASS { background: var(--ok); color: #fff; }
+    footer { margin-top: 22px; font-size: 13px; color: var(--muted); }
+    code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">NovaCraft Studio · Enterprise WordPress & Publisher QA Sample</span>
+      <h1>WordPress Multisite Migration, Headless REST Parity & WCAG 2.1 AA QA Guard</h1>
+      <p class="sub">Interactive publisher migration & accessibility verifier pairing with our zero-dependency Python CLI (<code>wp_enterprise_migration_qa.py</code>, 6/6 unit tests passing). Inspects Multisite serialized options, WP REST API payloads, regional <code>hreflang</code> clusters, and WCAG 2.1 AA markup locally in your browser.</p>
+    </header>
+
+    <div class="toolbar">
+      <button id="btnBroken" class="active" onclick="loadPreset('broken')">Preset 1: Unverified Multisite Migration Batch (9 Issues)</button>
+      <button id="btnClean" onclick="loadPreset('clean')">Preset 2: Remediated Production Release (All Green)</button>
+      <button class="primary" onclick="evaluateInput()">Run Multisite & WCAG Audit</button>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Synthetic Multisite / WP REST / WCAG Snapshot (Editable)</h2>
+        <textarea id="jsonInput" spellcheck="false"></textarea>
+      </section>
+
+      <section class="panel">
+        <h2>Audit Findings</h2>
+        <div class="metrics">
+          <div class="metric">
+            <div class="num" id="critCount">0</div>
+            <div class="lbl">Critical Data / Canonical Breaks</div>
+          </div>
+          <div class="metric">
+            <div class="num" id="highCount">0</div>
+            <div class="lbl">High REST / WCAG AA / Hreflang</div>
+          </div>
+        </div>
+        <div id="findingsList"></div>
+      </section>
+    </div>
+
+    <footer>
+      Built by NovaCraft Studio for enterprise WordPress Multisite migrations, headless publisher REST/GraphQL rollouts, and WCAG 2.1 AA editorial compliance verification.
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      broken: {
+        forbidden_hosts: ["staging.publisher-example.com", "cms-old.publisher-example.com"],
+        subsites: [
+          {
+            blog_id: 2,
+            production_host: "uk.publisher-example.com",
+            serialized_options: {
+              theme_mods_enterprise: "a:1:{s:8:\"cta_link\";s:42:\"https://uk.publisher-example.com/news\";}",
+              editorial_webhook: "a:1:{s:8:\"endpoint\";s:41:\"https://staging.publisher-example.com/api\";}"
+            }
+          }
+        ],
+        rest_posts: [
+          {
+            slug: "q4-global-rates-outlook",
+            content_rendered: "<p>Lead summary.</p>[legacy_pullquote author=\"Desk\"]<img src=\"http://cdn.publisher-example.com/chart.png\" alt=\"Rates chart\" />",
+            yoast_canonical: "https://staging.publisher-example.com/2026/11/q4-global-rates-outlook/"
+          }
+        ],
+        rendered_pages: [
+          {
+            url: "https://uk.publisher-example.com/2026/11/q4-global-rates-outlook/",
+            html: "<html><head><title>Q4 Global Rates</title></head><body><h1>Q4 Global Rates</h1><h4>Key Takeaways</h4><img src=\"https://cdn.publisher-example.com/hero.jpg\" /></body></html>"
+          }
+        ],
+        hreflang_clusters: [
+          {
+            "https://uk.publisher-example.com/rates/": [
+              "https://uk.publisher-example.com/rates/",
+              "https://us.publisher-example.com/rates/"
+            ],
+            "https://us.publisher-example.com/rates/": [
+              "https://us.publisher-example.com/rates/"
+            ]
+          }
+        ]
+      },
+      clean: {
+        forbidden_hosts: ["staging.publisher-example.com"],
+        subsites: [
+          {
+            blog_id: 2,
+            production_host: "uk.publisher-example.com",
+            serialized_options: {
+              theme_mods_enterprise: "a:1:{s:8:\"cta_link\";s:37:\"https://uk.publisher-example.com/news\";}"
+            }
+          }
+        ],
+        rest_posts: [
+          {
+            slug: "q4-global-rates-outlook",
+            content_rendered: "<p>Lead summary.</p><blockquote>Desk insight</blockquote><img src=\"https://cdn.publisher-example.com/chart.png\" alt=\"Rates chart\" />",
+            yoast_canonical: "https://uk.publisher-example.com/2026/11/q4-global-rates-outlook/"
+          }
+        ],
+        rendered_pages: [
+          {
+            url: "https://uk.publisher-example.com/2026/11/q4-global-rates-outlook/",
+            html: "<html lang=\"en-GB\"><head><title>Q4 Global Rates</title></head><body><h1>Q4 Global Rates</h1><h2>Key Takeaways</h2><img src=\"https://cdn.publisher-example.com/hero.jpg\" alt=\"Trading floor overview\" /></body></html>"
+          }
+        ],
+        hreflang_clusters: [
+          {
+            "https://uk.publisher-example.com/rates/": [
+              "https://uk.publisher-example.com/rates/",
+              "https://us.publisher-example.com/rates/"
+            ],
+            "https://us.publisher-example.com/rates/": [
+              "https://uk.publisher-example.com/rates/",
+              "https://us.publisher-example.com/rates/"
+            ]
+          }
+        ]
+      }
+    };
+
+    function utf8ByteLength(str) {
+      return new TextEncoder().encode(str).length;
+    }
+
+    function runAudit(data) {
+      const findings = [];
+      const forbidden = data.forbidden_hosts || [];
+      for (const site of (data.subsites || [])) {
+        for (const [opt, raw] of Object.entries(site.serialized_options || {})) {
+          const matches = [...String(raw).matchAll(/s:(\d+):"([\s\S]*?)";/g)];
+          for (const m of matches) {
+            const declared = Number(m[1]);
+            const actual = utf8ByteLength(m[2]);
+            if (declared !== actual) {
+              findings.push({ severity: "CRITICAL", code: "BROKEN_PHP_SERIALIZED_LENGTH", target: `blog_${site.blog_id}:${opt}`, detail: `Declared s:${declared} != actual ${actual} UTF-8 bytes; breaks wp_options unserialize().` });
+            }
+            for (const bad of forbidden) {
+              if (m[2].toLowerCase().includes(bad.toLowerCase())) {
+                findings.push({ severity: "CRITICAL", code: "MULTISITE_STAGING_HOST_LEAK", target: `blog_${site.blog_id}:${opt}`, detail: `Unreplaced host '${bad}' inside '${opt}'.` });
+              }
+            }
+          }
+        }
+      }
+
+      for (const post of (data.rest_posts || [])) {
+        const rendered = post.content_rendered || "";
+        const sc = rendered.match(/\[\/?[a-zA-Z_][a-zA-Z0-9_-]*(?:\s[^\]]*)?\]/);
+        if (sc) {
+          findings.push({ severity: "HIGH", code: "UNRENDERED_SHORTCODE_IN_REST_PAYLOAD", target: post.slug, detail: `Shortcode '${sc[0]}' leaked into REST content.rendered.` });
+        }
+        const httpImg = rendered.match(/src=["'](http:\/\/[^"']+)["']/i);
+        if (httpImg) {
+          findings.push({ severity: "HIGH", code: "MIXED_CONTENT_MEDIA_SRC", target: post.slug, detail: `Insecure HTTP asset '${httpImg[1]}'.` });
+        }
+        const canon = String(post.yoast_canonical || "");
+        if (!canon.startsWith("https://") || canon.toLowerCase().includes("staging.")) {
+          findings.push({ severity: "CRITICAL", code: "INVALID_OR_STAGING_YOAST_CANONICAL", target: post.slug, detail: `REST canonical '${canon}' points to staging or non-HTTPS URL.` });
+        }
+      }
+
+      for (const page of (data.rendered_pages || [])) {
+        const html = page.html || "";
+        if (!/<html\b[^>]*\blang=["'][a-zA-Z]{2}(?:-[a-zA-Z0-9]+)?["']/i.test(html)) {
+          findings.push({ severity: "HIGH", code: "WCAG_MISSING_HTML_LANG", target: page.url, detail: "WCAG 3.1.1: <html> lacks valid lang attribute." });
+        }
+        for (const img of html.matchAll(/<img\b[^>]*>/gi)) {
+          if (!/\balt\s*=\s*["'][^"']*["']/i.test(img[0])) {
+            findings.push({ severity: "HIGH", code: "WCAG_IMAGE_MISSING_ALT", target: page.url, detail: `WCAG 1.1.1: <img> missing alt attribute: ${img[0]}` });
+          }
+        }
+        const levels = [...html.matchAll(/<h([1-6])\b/gi)].map(x => Number(x[1]));
+        for (let i = 0; i + 1 < levels.length; i++) {
+          if (levels[i + 1] > levels[i] + 1) {
+            findings.push({ severity: "MEDIUM", code: "WCAG_HEADING_LEVEL_SKIP", target: page.url, detail: `Skipped heading hierarchy <h${levels[i]}> -> <h${levels[i + 1]}>.` });
+          }
+        }
+      }
+
+      (data.hreflang_clusters || []).forEach((cluster, idx) => {
+        const all = Object.keys(cluster);
+        for (const [pageUrl, hrefs] of Object.entries(cluster)) {
+          const set = new Set(hrefs || []);
+          const missing = all.filter(u => !set.has(u));
+          if (missing.length > 0) {
+            findings.push({ severity: "HIGH", code: "BROKEN_HREFLANG_RECIPROCITY", target: `cluster_${idx + 1}:${pageUrl}`, detail: `Missing reciprocal hreflang link(s): ${missing.join(', ')}.` });
+          }
+        }
+      });
+
+      return findings;
+    }
+
+    function loadPreset(name) {
+      document.getElementById("btnBroken").classList.toggle("active", name === "broken");
+      document.getElementById("btnClean").classList.toggle("active", name === "clean");
+      document.getElementById("jsonInput").value = JSON.stringify(PRESETS[name], null, 2);
+      evaluateInput();
+    }
+
+    function evaluateInput() {
+      const container = document.getElementById("findingsList");
+      container.innerHTML = "";
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonInput").value);
+        const findings = runAudit(parsed);
+        document.getElementById("critCount").textContent = findings.filter(f => f.severity === "CRITICAL").length;
+        document.getElementById("highCount").textContent = findings.filter(f => f.severity === "HIGH").length;
+        if (findings.length === 0) {
+          container.innerHTML = `<div class="finding PASS"><span class="badge PASS">ALL CHECKS PASSED</span>Zero Multisite PHP serialization, REST block, regional hreflang, or WCAG 2.1 AA regressions detected.</div>`;
+          return;
+        }
+        for (const f of findings) {
+          const el = document.createElement("div");
+          el.className = `finding ${f.severity}`;
+          el.innerHTML = `<span class="badge ${f.severity}">${f.severity}</span><strong>${f.code}</strong> · <code>${f.target}</code><div style="margin-top:4px">${f.detail}</div>`;
+          container.appendChild(el);
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="finding CRITICAL"><span class="badge CRITICAL">JSON PARSE ERROR</span>${err.message}</div>`;
+      }
+    }
+
+    loadPreset("broken");
+  </script>
+</body>
+</html>

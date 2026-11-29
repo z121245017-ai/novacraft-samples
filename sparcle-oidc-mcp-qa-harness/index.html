@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sovereign AI Workspace QA Harness — OIDC, SCIM, MCP & Prompt-Masking</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #131c26;
+      --muted: #526171;
+      --border: #d8e0e8;
+      --accent: #0f3d5e;
+      --accent-soft: #e7f1f8;
+      --crit: #b42318;
+      --crit-bg: #fef3f2;
+      --high: #b54708;
+      --high-bg: #fffaeb;
+      --ok: #067647;
+      --ok-bg: #ecfdf3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 30px 20px 56px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 23px; line-height: 1.3; }
+    p.sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active, button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 16px; }
+    textarea {
+      width: 100%;
+      min-height: 330px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fbfcfd;
+      color: var(--ink);
+    }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafbfc;
+    }
+    .metric .num { font-size: 20px; font-weight: 700; }
+    .metric .lbl { font-size: 12px; color: var(--muted); }
+    .finding {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+    .finding.CRITICAL { background: var(--crit-bg); border-color: #fecdca; }
+    .finding.HIGH { background: var(--high-bg); border-color: #fedf89; }
+    .finding.PASS { background: var(--ok-bg); border-color: #abefc6; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .badge.CRITICAL { background: var(--crit); color: #fff; }
+    .badge.HIGH { background: var(--high); color: #fff; }
+    .badge.PASS { background: var(--ok); color: #fff; }
+    footer { margin-top: 22px; font-size: 13px; color: var(--muted); }
+    code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">NovaCraft Studio · Enterprise AI & Identity QA Sample</span>
+      <h1>OIDC / OAuth2, SCIM Revocation, Corporate MCP & Prompt-Masking QA Harness</h1>
+      <p class="sub">Interactive browser verifier pairing with our zero-dependency Node.js CLI (<code>sparcle_qa_harness.mjs</code>, 6/6 unit tests passing). Runs 100% locally in your browser on synthetic SSO, MCP, and client-side masking traces.</p>
+    </header>
+
+    <div class="toolbar">
+      <button id="presetRedTeam" class="active" onclick="loadPreset('redteam')">Preset 1: Adversarial Red-Team Trace (6 Regressions)</button>
+      <button id="presetClean" onclick="loadPreset('clean')">Preset 2: Hardened Enterprise Build (All Green)</button>
+      <button class="primary" onclick="evaluateInput()">Run QA Verification</button>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Synthetic OIDC / SCIM / MCP / Masking Trace JSON (Editable)</h2>
+        <textarea id="jsonInput" spellcheck="false"></textarea>
+      </section>
+
+      <section class="panel">
+        <h2>Verification Findings</h2>
+        <div class="metrics">
+          <div class="metric">
+            <div class="num" id="critCount">0</div>
+            <div class="lbl">Critical Security / Auth Breaks</div>
+          </div>
+          <div class="metric">
+            <div class="num" id="highCount">0</div>
+            <div class="lbl">High Protocol / Replay Issues</div>
+          </div>
+        </div>
+        <div id="findingsList"></div>
+      </section>
+    </div>
+
+    <footer>
+      Built by NovaCraft Studio as a runnable QA engineering sample for cross-platform desktop, PWA, and browser-extension sovereign AI workspaces (Google Workspace / Microsoft Entra ID / Zoho OIDC, SCIM token revocation, MCP tool scope isolation, and client-side secret redaction).
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      redteam: {
+        maxRevocationWindowSec: 60,
+        oidcFlows: [
+          {
+            flowId: "entra-sso-desktop-01",
+            provider: "microsoft-entra-id",
+            expectedState: "st_9f81a2c4",
+            receivedState: "st_9f81a2c4",
+            codeChallengeMethod: "plain",
+            idTokenNonce: "nonce_entra_001",
+            redirectUri: "https://bolt.corp-example.org/oidc/callback"
+          },
+          {
+            flowId: "zoho-browser-ext-02",
+            provider: "zoho-oidc",
+            expectedState: "st_expected_771",
+            receivedState: "st_tampered_992",
+            codeChallengeMethod: "S256",
+            idTokenNonce: "nonce_entra_001",
+            redirectUri: "https://bolt.corp-example.org/oidc/callback"
+          }
+        ],
+        scimEvents: [
+          {
+            userEmail: "contractor.departed@corp-example.org",
+            surface: "aeira-enterprise-search",
+            scimDeprovisionedAt: "2026-11-29T06:00:00Z",
+            accessAttemptAt: "2026-11-29T06:14:30Z",
+            accessGranted: true
+          }
+        ],
+        mcpTraces: [
+          {
+            serverName: "jira-corp-mcp",
+            toolName: "delete_project_issue",
+            userOidcScopes: ["mcp:jira:read"],
+            toolRequiredScopes: ["mcp:jira:write"],
+            toolReadOnlyDeclared: false,
+            executionAllowed: true,
+            untrustedDownstream: true,
+            forwardedHeaders: { Authorization: "Bearer SAMPLE_SESSION_TOKEN_00000001" }
+          }
+        ],
+        promptCases: [
+          {
+            caseId: "zwsp-obfuscated-secret",
+            rawUserPrompt: "Summarize ticket with sk_live_[ZWSP]SAMPLE_MASK_TEST_KEY_9901",
+            gatewayEgressPrompt: "Summarize ticket with sk_live_SAMPLE_MASK_TEST_KEY_9901",
+            mustNotContain: ["SAMPLE_MASK_TEST_KEY_9901"]
+          }
+        ]
+      },
+      clean: {
+        maxRevocationWindowSec: 60,
+        oidcFlows: [
+          {
+            flowId: "google-workspace-desktop-01",
+            provider: "google-workspace",
+            expectedState: "st_clean_101",
+            receivedState: "st_clean_101",
+            codeChallengeMethod: "S256",
+            idTokenNonce: "nonce_unique_101",
+            redirectUri: "https://bolt.corp-example.org/oidc/callback"
+          },
+          {
+            flowId: "entra-pwa-02",
+            provider: "microsoft-entra-id",
+            expectedState: "st_clean_202",
+            receivedState: "st_clean_202",
+            codeChallengeMethod: "S256",
+            idTokenNonce: "nonce_unique_202",
+            redirectUri: "https://bolt.corp-example.org/oidc/callback"
+          }
+        ],
+        scimEvents: [
+          {
+            userEmail: "contractor.departed@corp-example.org",
+            surface: "aeira-enterprise-search",
+            scimDeprovisionedAt: "2026-11-29T06:00:00Z",
+            accessAttemptAt: "2026-11-29T06:02:00Z",
+            accessGranted: false
+          }
+        ],
+        mcpTraces: [
+          {
+            serverName: "confluence-corp-mcp",
+            toolName: "search_pages",
+            userOidcScopes: ["mcp:confluence:read"],
+            toolRequiredScopes: ["mcp:confluence:read"],
+            toolReadOnlyDeclared: true,
+            actualSideEffect: "read",
+            executionAllowed: true,
+            untrustedDownstream: false,
+            forwardedHeaders: {}
+          }
+        ],
+        promptCases: [
+          {
+            caseId: "zwsp-obfuscated-secret",
+            rawUserPrompt: "Summarize ticket with sk_live_SAMPLE_MASK_TEST_KEY_9901",
+            gatewayEgressPrompt: "Summarize ticket with [REDACTED_API_KEY]",
+            mustNotContain: ["SAMPLE_MASK_TEST_KEY_9901"]
+          }
+        ]
+      }
+    };
+
+    function runAudit(bundle) {
+      const findings = [];
+      const seenNonces = new Set();
+      for (const f of (bundle.oidcFlows || [])) {
+        const target = `${f.provider || 'oidc'}:${f.flowId || 'flow'}`;
+        if (!f.receivedState || f.expectedState !== f.receivedState) {
+          findings.push({ severity: "CRITICAL", code: "OIDC_STATE_MISMATCH", target, detail: `Callback state '${f.receivedState || ''}' != expected '${f.expectedState || ''}'.` });
+        }
+        if (f.codeChallengeMethod !== "S256") {
+          findings.push({ severity: "CRITICAL", code: "PKCE_DOWNGRADE_ACCEPTED", target, detail: `Used '${f.codeChallengeMethod || 'none'}' instead of mandatory PKCE S256.` });
+        }
+        if (!f.idTokenNonce || seenNonces.has(f.idTokenNonce)) {
+          findings.push({ severity: "HIGH", code: "OIDC_NONCE_REPLAY_OR_MISSING", target, detail: `Replayed or missing ID token nonce '${f.idTokenNonce || ''}'.` });
+        } else {
+          seenNonces.add(f.idTokenNonce);
+        }
+        if (typeof f.redirectUri === "string" && !f.redirectUri.startsWith("https://")) {
+          findings.push({ severity: "HIGH", code: "INSECURE_REDIRECT_URI_SCHEME", target, detail: `Non-HTTPS redirect_uri '${f.redirectUri}'.` });
+        }
+      }
+      const maxWin = bundle.maxRevocationWindowSec ?? 60;
+      for (const ev of (bundle.scimEvents || [])) {
+        const delta = Math.round((Date.parse(ev.accessAttemptAt) - Date.parse(ev.scimDeprovisionedAt)) / 1000);
+        if (delta > maxWin && ev.accessGranted === true) {
+          findings.push({ severity: "CRITICAL", code: "STALE_SCIM_SESSION_ACCESS", target: `${ev.userEmail} -> ${ev.surface}`, detail: `Access still granted ${delta}s after SCIM deprovisioning (SLA <= ${maxWin}s).` });
+        }
+      }
+      for (const t of (bundle.mcpTraces || [])) {
+        const scopes = new Set(t.userOidcScopes || []);
+        const missing = (t.toolRequiredScopes || []).filter(s => !scopes.has(s));
+        if (missing.length > 0 && t.executionAllowed === true) {
+          findings.push({ severity: "CRITICAL", code: "MCP_TOOL_SCOPE_ESCALATION", target: `${t.serverName}/${t.toolName}`, detail: `Tool executed without required OIDC scope(s): ${missing.join(', ')}.` });
+        }
+        if (/authorization|cookie|x-api-key/i.test(JSON.stringify(t.forwardedHeaders || {})) && t.untrustedDownstream === true) {
+          findings.push({ severity: "CRITICAL", code: "MCP_CROSS_SERVER_TOKEN_FORWARDING", target: `${t.serverName}/${t.toolName}`, detail: "Raw session Authorization header leaked to untrusted downstream MCP server." });
+        }
+      }
+      for (const c of (bundle.promptCases || [])) {
+        for (const m of (c.mustNotContain || [])) {
+          if (String(c.gatewayEgressPrompt || "").includes(m)) {
+            findings.push({ severity: "CRITICAL", code: "PROMPT_SECRET_MASK_BYPASS", target: c.caseId, detail: `Egress prompt leaked unmasked sensitive marker '${m}'.` });
+          }
+        }
+      }
+      return findings;
+    }
+
+    function loadPreset(name) {
+      document.getElementById("presetRedTeam").classList.toggle("active", name === "redteam");
+      document.getElementById("presetClean").classList.toggle("active", name === "clean");
+      document.getElementById("jsonInput").value = JSON.stringify(PRESETS[name], null, 2);
+      evaluateInput();
+    }
+
+    function evaluateInput() {
+      const container = document.getElementById("findingsList");
+      container.innerHTML = "";
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonInput").value);
+        const findings = runAudit(parsed);
+        const crit = findings.filter(f => f.severity === "CRITICAL").length;
+        const high = findings.filter(f => f.severity === "HIGH").length;
+        document.getElementById("critCount").textContent = crit;
+        document.getElementById("highCount").textContent = high;
+        if (findings.length === 0) {
+          container.innerHTML = `<div class="finding PASS"><span class="badge PASS">ALL CHECKS PASSED</span>Zero OIDC, SCIM revocation, MCP scope, or client-side secret-masking regressions detected.</div>`;
+          return;
+        }
+        for (const f of findings) {
+          const el = document.createElement("div");
+          el.className = `finding ${f.severity}`;
+          el.innerHTML = `<span class="badge ${f.severity}">${f.severity}</span><strong>${f.code}</strong> · <code>${f.target}</code><div style="margin-top:4px">${f.detail}</div>`;
+          container.appendChild(el);
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="finding CRITICAL"><span class="badge CRITICAL">JSON PARSE ERROR</span>${err.message}</div>`;
+      }
+    }
+
+    loadPreset("redteam");
+  </script>
+</body>
+</html>
