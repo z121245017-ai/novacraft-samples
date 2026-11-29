@@ -1,0 +1,62 @@
+{
+  "generatedAtUtc": "2026-11-29T07:19:11.488Z",
+  "runtime": {
+    "node": "v24.14.1",
+    "v8": "13.6.233.17-node.44",
+    "platform": "darwin arm64",
+    "cpu": "Apple M5 Pro"
+  },
+  "profiles": [
+    {
+      "profile": "1. Default stdio Child Process (Quickstart)",
+      "coldStartMs": 24.99,
+      "seqP50Us": 17,
+      "seqP95Us": 70,
+      "seqP99Us": 211,
+      "concurrentRps": 363427,
+      "securityControlsPassed": "1/6",
+      "controls": {
+        "envSecretIsolation": false,
+        "stdoutNoiseResilience": false,
+        "originCsrfGuard": true,
+        "bearerAuthEnforcement": false,
+        "metadataSsrfBlocked": false,
+        "filesystemPodIsolationReady": false
+      }
+    },
+    {
+      "profile": "2. Sanitized stdio (Allowlisted env + Egress Hook)",
+      "coldStartMs": 23.24,
+      "seqP50Us": 18,
+      "seqP95Us": 52,
+      "seqP99Us": 175,
+      "concurrentRps": 364000,
+      "securityControlsPassed": "3/6",
+      "controls": {
+        "envSecretIsolation": true,
+        "stdoutNoiseResilience": false,
+        "originCsrfGuard": true,
+        "bearerAuthEnforcement": false,
+        "metadataSsrfBlocked": true,
+        "filesystemPodIsolationReady": false
+      }
+    },
+    {
+      "profile": "3. Hardened Streamable HTTP Sandbox (Keep-Alive)",
+      "coldStartMs": 7.07,
+      "seqP50Us": 89,
+      "seqP95Us": 173,
+      "seqP99Us": 291,
+      "concurrentRps": 23078,
+      "securityControlsPassed": "6/6",
+      "controls": {
+        "envSecretIsolation": true,
+        "stdoutNoiseResilience": true,
+        "originCsrfGuard": true,
+        "bearerAuthEnforcement": true,
+        "metadataSsrfBlocked": true,
+        "filesystemPodIsolationReady": true
+      }
+    }
+  ]
+}

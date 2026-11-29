@@ -1,0 +1,83 @@
+# Reference Kubernetes Pod + NetworkPolicy for Isolating Streamable HTTP MCP Servers on K3s / Civo
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mcp-tool-sandbox
+  namespace: ai-agents
+  labels:
+    app: mcp-tool-sandbox
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: mcp-http-server
+      image: ghcr.io/example-org/mcp-http-sandbox:1.0.0
+      ports:
+        - containerPort: 8080
+          name: mcp-http
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        requests:
+          cpu: "100m"
+          memory: "128Mi"
+        limits:
+          cpu: "500m"
+          memory: "256Mi"
+      volumeMounts:
+        - name: scratch
+          mountPath: /tmp
+  volumes:
+    - name: scratch
+      emptyDir:
+        medium: Memory
+        sizeLimit: 32Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcp-sandbox-zero-trust
+  namespace: ai-agents
+spec:
+  podSelector:
+    matchLabels:
+      app: mcp-tool-sandbox
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: agent-orchestrator
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    # Allow DNS resolution only via kube-dns, block cloud metadata 169.254.169.254/32 & RFC1918
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.169.254/32
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443

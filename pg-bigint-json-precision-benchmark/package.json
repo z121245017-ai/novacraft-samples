@@ -1,0 +1,11 @@
+{
+  "name": "pg-bigint-json-precision-benchmark",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible Node.js 24 benchmark comparing IEEE-754 JSON.parse, regex pre-quoting, V8 ES2026 context.source, and zero-reviver lexical scanning on PostgreSQL BIGINT & Snowflake primary keys.",
+  "scripts": {
+    "test": "node --test tests/parsers.test.mjs",
+    "bench": "node src/benchmark.mjs"
+  }
+}

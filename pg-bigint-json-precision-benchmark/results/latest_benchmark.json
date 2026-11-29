@@ -1,0 +1,155 @@
+{
+  "generatedAtUtc": "2026-11-29T07:19:11.253Z",
+  "runtime": {
+    "node": "v24.14.1",
+    "v8": "13.6.233.17-node.44",
+    "platform": "darwin arm64",
+    "cpu": "Apple M5 Pro"
+  },
+  "workloads": [
+    {
+      "label": "Small CDC Event (5 rows)",
+      "rowCount": 5,
+      "payloadBytes": 1706,
+      "iterations": 4000,
+      "results": [
+        {
+          "strategy": "1. Standard JSON.parse (IEEE-754 baseline)",
+          "opsPerSec": 365755,
+          "throughputMBps": 595.1,
+          "p50Ms": 0.0023,
+          "p95Ms": 0.0026,
+          "p99Ms": 0.0063,
+          "pkCollisions": 4,
+          "arrayIdCollisions": 4
+        },
+        {
+          "strategy": "2. Regex Pre-Quote (/:(\\d{16,})/g)",
+          "opsPerSec": 269571,
+          "throughputMBps": 438.6,
+          "p50Ms": 0.0032,
+          "p95Ms": 0.0038,
+          "p99Ms": 0.015,
+          "pkCollisions": 0,
+          "arrayIdCollisions": 4
+        },
+        {
+          "strategy": "3. V8 ES2026 JSON.parse + context.source",
+          "opsPerSec": 66787,
+          "throughputMBps": 108.7,
+          "p50Ms": 0.0138,
+          "p95Ms": 0.0182,
+          "p99Ms": 0.0433,
+          "pkCollisions": 0,
+          "arrayIdCollisions": 0
+        },
+        {
+          "strategy": "4. Zero-Dep Lexical Scanner (no reviver)",
+          "opsPerSec": 182897,
+          "throughputMBps": 297.6,
+          "p50Ms": 0.0048,
+          "p95Ms": 0.0069,
+          "p99Ms": 0.0188,
+          "pkCollisions": 0,
+          "arrayIdCollisions": 0
+        }
+      ]
+    },
+    {
+      "label": "Medium PostgREST Page (250 rows)",
+      "rowCount": 250,
+      "payloadBytes": 82698,
+      "iterations": 400,
+      "results": [
+        {
+          "strategy": "1. Standard JSON.parse (IEEE-754 baseline)",
+          "opsPerSec": 10796,
+          "throughputMBps": 851.4,
+          "p50Ms": 0.0867,
+          "p95Ms": 0.1242,
+          "p99Ms": 0.1863,
+          "pkCollisions": 248,
+          "arrayIdCollisions": 248
+        },
+        {
+          "strategy": "2. Regex Pre-Quote (/:(\\d{16,})/g)",
+          "opsPerSec": 7017,
+          "throughputMBps": 553.4,
+          "p50Ms": 0.1325,
+          "p95Ms": 0.1869,
+          "p99Ms": 0.3238,
+          "pkCollisions": 0,
+          "arrayIdCollisions": 248
+        },
+        {
+          "strategy": "3. V8 ES2026 JSON.parse + context.source",
+          "opsPerSec": 1519,
+          "throughputMBps": 119.8,
+          "p50Ms": 0.6178,
+          "p95Ms": 0.9679,
+          "p99Ms": 1.1192,
+          "pkCollisions": 0,
+          "arrayIdCollisions": 0
+        },
+        {
+          "strategy": "4. Zero-Dep Lexical Scanner (no reviver)",
+          "opsPerSec": 4273,
+          "throughputMBps": 337,
+          "p50Ms": 0.221,
+          "p95Ms": 0.3101,
+          "p99Ms": 0.5138,
+          "pkCollisions": 0,
+          "arrayIdCollisions": 0
+        }
+      ]
+    },
+    {
+      "label": "Large Logical Replication Batch (2,500 rows)",
+      "rowCount": 2500,
+      "payloadBytes": 826924,
+      "iterations": 60,
+      "results": [
+        {
+          "strategy": "1. Standard JSON.parse (IEEE-754 baseline)",
+          "opsPerSec": 1112,
+          "throughputMBps": 876.9,
+          "p50Ms": 0.8395,
+          "p95Ms": 1.261,
+          "p99Ms": 1.3942,
+          "pkCollisions": 2489,
+          "arrayIdCollisions": 2489
+        },
+        {
+          "strategy": "2. Regex Pre-Quote (/:(\\d{16,})/g)",
+          "opsPerSec": 695,
+          "throughputMBps": 548.2,
+          "p50Ms": 1.3329,
+          "p95Ms": 1.9589,
+          "p99Ms": 2.2853,
+          "pkCollisions": 0,
+          "arrayIdCollisions": 2489
+        },
+        {
+          "strategy": "3. V8 ES2026 JSON.parse + context.source",
+          "opsPerSec": 154,
+          "throughputMBps": 121.8,
+          "p50Ms": 6.4923,
+          "p95Ms": 6.8962,
+          "p99Ms": 7.9777,
+          "pkCollisions": 0,
+          "arrayIdCollisions": 0
+        },
+        {
+          "strategy": "4. Zero-Dep Lexical Scanner (no reviver)",
+          "opsPerSec": 388,
+          "throughputMBps": 306.1,
+          "p50Ms": 2.4175,
+          "p95Ms": 3.0833,
+          "p99Ms": 4.9598,
+          "pkCollisions": 0,
+          "arrayIdCollisions": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "mcp-transport-sandbox-benchmark",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Empirical security isolation & latency benchmark comparing default MCP stdio child processes, sanitized stdio, and hardened Streamable HTTP sandboxes.",
+  "scripts": {
+    "test": "node --test tests/mcp_transports.test.mjs",
+    "bench": "node src/security_and_latency_bench.mjs"
+  }
+}
