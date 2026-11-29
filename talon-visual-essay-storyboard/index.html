@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Nutrition Visual Essay — 60s Motion Graphics Prototype</title>
+  <style>
+    :root {
+      --bg: #f4f5f0;
+      --panel: #ffffff;
+      --ink: #1b2420;
+      --muted: #58655e;
+      --border: #d7ddd9;
+      --accent: #2d6a4f;
+      --warm: #c86d3b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 48px; }
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 6px 24px rgba(27, 36, 32, 0.05);
+    }
+    canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      display: block;
+      background: #18221e;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e8edea;
+      color: var(--ink);
+    }
+    input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--accent); }
+    .vo-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f8faf8;
+      border: 1px solid var(--border);
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    .cues {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    @media (max-width: 720px) { .cues { grid-template-columns: 1fr; } }
+    .cue {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: var(--panel);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .cue.active { border-color: var(--accent); background: #edf5f0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:16px;">
+    <div style="font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.05em;">
+      60-Second Educational Visual Essay Sample · Calm 2D Motion Graphics
+    </div>
+    <h1 style="margin:4px 0 6px;font-size:22px;">Why Raw Milligrams Mislead: Food Matrix & Micronutrient Absorption</h1>
+    <p style="margin:0;color:var(--muted);font-size:14px;">
+      Built from voiceover + rough script cues only (zero raw camera footage). Clean kinetic typography, smooth cubic-bezier motion, and uncluttered data metaphors.
+    </p>
+  </div>
+
+  <div class="stage-card">
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <div class="controls">
+      <button id="playBtn" onclick="togglePlay()">Play 60s Preview</button>
+      <button class="secondary" onclick="seekTo(0)">Restart</button>
+      <input type="range" id="scrubber" min="0" max="60" step="0.05" value="0" oninput="seekTo(this.value)" />
+      <span id="clock" style="font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:600;">00:00.0 / 01:00.0</span>
+    </div>
+    <div class="vo-box">
+      <strong style="color:var(--accent);">Voiceover Transcript Sync:</strong>
+      <span id="voText"></span>
+    </div>
+    <div class="cues" id="cueGrid"></div>
+  </div>
+</div>
+
+<script type="module">
+import { SAMPLE_60S_SCRIPT, evaluateFrameState, parseTimecodeSec } from "./essay_timeline.mjs";
+
+const canvas = document.getElementById("stage");
+const ctx = canvas.getContext("2d");
+const scrubber = document.getElementById("scrubber");
+const clock = document.getElementById("clock");
+const voText = document.getElementById("voText");
+const playBtn = document.getElementById("playBtn");
+const cueGrid = document.getElementById("cueGrid");
+
+let currentSec = 2.4;
+let playing = false;
+let lastTs = 0;
+
+cueGrid.innerHTML = SAMPLE_60S_SCRIPT.map((s, idx) => `
+  <div class="cue" id="cue_${idx}" onclick="window.seekTo(${parseTimecodeSec(s.start) + 0.4})">
+    <strong>[${s.start} – ${s.end}] Scene ${idx + 1}:</strong> ${s.headline}
+  </div>
+`).join("");
+
+function fmt(sec) {
+  const m = Math.floor(sec / 60);
+  const s = (sec % 60).toFixed(1).padStart(4, "0");
+  return `${String(m).padStart(2, "0")}:${s}`;
+}
+
+function drawFrame(sec) {
+  const state = evaluateFrameState(SAMPLE_60S_SCRIPT, sec, 60);
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Soft dark slate-sage background (easy on the eyes, zero harsh neon)
+  ctx.fillStyle = "#18221e";
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle grid lines
+  ctx.strokeStyle = "rgba(255,255,255,0.04)";
+  ctx.lineWidth = 1;
+  for (let x = 80; x < w; x += 80) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  }
+
+  // Chapter pill
+  const yOffset = (1 - state.enterEase) * 22;
+  ctx.globalAlpha = Math.max(0.15, state.enterEase);
+  ctx.fillStyle = "rgba(116, 198, 157, 0.16)";
+  ctx.beginPath();
+  ctx.roundRect(76, 62 + yOffset, 250, 34, 17);
+  ctx.fill();
+
+  ctx.fillStyle = "#95d5b2";
+  ctx.font = "600 15px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(`CHAPTER ${state.sceneIndex + 1} OF 4 · ${state.layout.toUpperCase()}`, 94, 84 + yOffset);
+
+  // Headline
+  ctx.fillStyle = "#f4f7f5";
+  ctx.font = "700 38px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(state.headline, 76, 152 + yOffset);
+
+  // Animated comparison cards & clean horizontal bars
+  const colors = ["#74c69d", "#e09f67"];
+  state.metrics.forEach((m, i) => {
+    const top = 235 + i * 155;
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.beginPath();
+    ctx.roundRect(76, top, w - 152, 122, 14);
+    ctx.fill();
+
+    ctx.fillStyle = "#d8e2dc";
+    ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(m.label, 106, top + 44);
+
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.font = "700 26px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`${m.renderedValue} ${m.unit}`, w - 106, top + 44);
+    ctx.textAlign = "left";
+
+    // Bar track
+    const barX = 106;
+    const barW = w - 212;
+    ctx.fillStyle = "rgba(255,255,255,0.09)";
+    ctx.beginPath();
+    ctx.roundRect(barX, top + 68, barW, 24, 12);
+    ctx.fill();
+
+    const fillW = Math.max(12, (Math.min(100, m.renderedValue) / 100) * barW);
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+    ctx.roundRect(barX, top + 68, fillW, 24, 12);
+    ctx.fill();
+  });
+
+  // Bottom progress bar
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  ctx.fillRect(76, h - 54, w - 152, 6);
+  ctx.fillStyle = "#74c69d";
+  ctx.fillRect(76, h - 54, (w - 152) * (sec / 60), 6);
+
+  voText.textContent = `"${state.voiceover}"`;
+  clock.textContent = `${fmt(sec)} / 01:00.0`;
+  scrubber.value = sec;
+  SAMPLE_60S_SCRIPT.forEach((_, idx) => {
+    document.getElementById(`cue_${idx}`).classList.toggle("active", idx === state.sceneIndex);
+  });
+}
+
+function tick(ts) {
+  if (!playing) return;
+  if (!lastTs) lastTs = ts;
+  const dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  currentSec += dt;
+  if (currentSec >= 60) {
+    currentSec = 60;
+    playing = false;
+    playBtn.textContent = "Play 60s Preview";
+  }
+  drawFrame(currentSec);
+  if (playing) requestAnimationFrame(tick);
+}
+
+window.togglePlay = () => {
+  if (currentSec >= 60) currentSec = 0;
+  playing = !playing;
+  lastTs = 0;
+  playBtn.textContent = playing ? "Pause" : "Play 60s Preview";
+  if (playing) requestAnimationFrame(tick);
+};
+
+window.seekTo = (val) => {
+  currentSec = Math.max(0, Math.min(60, Number(val)));
+  drawFrame(currentSec);
+};
+
+drawFrame(currentSec);
+</script>
+</body>
+</html>

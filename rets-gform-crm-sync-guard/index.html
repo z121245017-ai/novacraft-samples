@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gravity Forms → HubSpot ↔ Salesforce Sync & WP Update Smoke Guard</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --card: #ffffff;
+      --ink: #16202a;
+      --muted: #52606d;
+      --border: #dce2e8;
+      --accent: #1b4d3e;
+      --accent-soft: #eaf3f0;
+      --crit: #b42318;
+      --crit-bg: #fef3f2;
+      --high: #b54708;
+      --high-bg: #fffaeb;
+      --ok: #067647;
+      --ok-bg: #ecfdf3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 56px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 23px; line-height: 1.3; }
+    p.sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    button.tab, button.action {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.tab.active, button.action.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 16px; }
+    textarea {
+      width: 100%;
+      min-height: 280px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fbfcfd;
+      color: var(--ink);
+    }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafbfc;
+    }
+    .metric .num { font-size: 20px; font-weight: 700; }
+    .metric .lbl { font-size: 12px; color: var(--muted); }
+    .finding {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .finding.critical { background: var(--crit-bg); border-color: #fecdca; }
+    .finding.high { background: var(--high-bg); border-color: #fedf89; }
+    .finding.pass { background: var(--ok-bg); border-color: #abefc6; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .badge.critical { background: var(--crit); color: #fff; }
+    .badge.high { background: var(--high); color: #fff; }
+    .badge.medium { background: #344054; color: #fff; }
+    .badge.pass { background: var(--ok); color: #fff; }
+    footer { margin-top: 24px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Custom Diagnostic Sample · NovaCraft Studio</span>
+    <h1>Gravity Forms → HubSpot ↔ Salesforce Lead Sync & WP Update Guard</h1>
+    <p class="sub">
+      Deterministic browser preview for WordPress + Elementor + Gravity Forms + WP Engine + HubSpot + Salesforce stacks.
+      Runs 100% locally in your browser using synthetic 1031 Exchange / DST lead fixtures.
+    </p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" id="tabCrm" onclick="switchMode('crm')">1. Gravity Forms → HubSpot ↔ Salesforce Reconciler</button>
+    <button class="tab" id="tabWp" onclick="switchMode('wp')">2. WP Engine / Elementor / GTM Pre- & Post-Update Smoke Check</button>
+  </div>
+
+  <div id="viewCrm" class="grid">
+    <div class="panel">
+      <h2>Synthetic Lead & CRM Export Bundle (Editable JSON)</h2>
+      <textarea id="crmInput"></textarea>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="action primary" onclick="runCrmAudit()">Run Sync Audit</button>
+        <button class="action" onclick="resetCrm()">Reset Synthetic Fixture</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Detected Sync & Attribution Findings</h2>
+      <div class="metrics" id="crmMetrics"></div>
+      <div id="crmFindings"></div>
+    </div>
+  </div>
+
+  <div id="viewWp" class="grid" style="display:none;">
+    <div class="panel">
+      <h2>Staging vs. Post-Update HTML Markers</h2>
+      <label style="font-size:12px;font-weight:600;color:var(--muted);">Pre-Update Baseline HTML</label>
+      <textarea id="wpBefore" style="min-height:125px;margin-bottom:10px;"></textarea>
+      <label style="font-size:12px;font-weight:600;color:var(--muted);">Post-Update Candidate HTML</label>
+      <textarea id="wpAfter" style="min-height:125px;"></textarea>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="action primary" onclick="runWpSmoke()">Compare Markers</button>
+        <button class="action" onclick="fixWpAfter()">Simulate Clean Update (All Green)</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Update-Safety Smoke Verdict</h2>
+      <div id="wpFindings"></div>
+    </div>
+  </div>
+
+  <footer>
+    Companion CLI & unit tests: <code>python3 rets_sync_guard.py --demo</code> and <code>python3 -m unittest test_rets_sync_guard.py</code>.
+  </footer>
+</div>
+
+<script>
+const DEFAULT_CRM = {
+  now_utc: "2026-11-29T04:00:00Z",
+  sla_minutes: 15,
+  gf_entries: [
+    {
+      id: "4821",
+      form: "Free 1031 Consultation (gform_7)",
+      submitted_at_utc: "2026-11-29T03:10:00Z",
+      email: "MVance@ExampleFamilyOffice.test",
+      estimated_property_value: "$2,450,000",
+      exchange_window: "under_45_days",
+      source_url: "https://example-advisors.test/free-consultation/?utm_source=google&utm_campaign=1031_seattle_q4&gclid=EAIaIQobChMI_demo1",
+      gf_hidden_gclid: ""
+    },
+    {
+      id: "4822",
+      form: "FREE Guide – Investing in DSTs (gform_9)",
+      submitted_at_utc: "2026-11-29T03:20:00Z",
+      email: "rkeane@pacificcrestholdings.test",
+      estimated_property_value: "$1,800,000",
+      exchange_window: "closing_next_week",
+      source_url: "https://example-advisors.test/free-guide-dsts/?utm_source=newsletter",
+      gf_hidden_gclid: ""
+    },
+    {
+      id: "4823",
+      form: "Mercer Island Lunch & Learn Registration (gform_12)",
+      submitted_at_utc: "2026-11-29T03:25:00Z",
+      email: "hcho@northwestprop.test",
+      estimated_property_value: "$3,100,000",
+      exchange_window: "45_to_180_days",
+      source_url: "https://example-advisors.test/webinars/mercer-island-lunch-learn/",
+      gf_hidden_gclid: ""
+    }
+  ],
+  hubspot_contacts: [
+    {
+      hs_object_id: "900101",
+      email: "mvance@examplefamilyoffice.test",
+      previous_lifecyclestage: "sql",
+      lifecyclestage: "subscriber",
+      estimated_property_value: 2450000
+    },
+    {
+      hs_object_id: "900102",
+      email: "rkeane@pacificcrestholdings.test",
+      previous_lifecyclestage: "lead",
+      lifecyclestage: "mql",
+      estimated_property_value: 1800000
+    }
+  ],
+  salesforce_records: [
+    {
+      Id: "00Q8b00001DemoAA",
+      Email: "mvance@examplefamilyoffice.test",
+      Estimated_Property_Value__c: null
+    }
+  ]
+};
+
+const BASELINE_HTML = `<div data-elementor-type="wp-page">
+  <form id="gform_7" method="post"></form>
+  <form id="gform_9" method="post"></form>
+  <script src="https://www.googletagmanager.com/gtm.js?id=GTM-7X91031"><\/script>
+  <script>gtag("config", "G-RETS1031QA");<\/script>
+  <script id="hs-script-loader" src="//js.hs-scripts.com/8421905.js"><\/script>
+</div>`;
+
+const BROKEN_AFTER_HTML = `<div data-elementor-type="wp-page">
+  <form id="gform_7" method="post"></form>
+  <script src="https://www.googletagmanager.com/gtm.js?id=GTM-7X91031"><\/script>
+</div>`;
+
+const VALID_WINDOWS = new Set(["under_45_days", "45_to_180_days", "researching_future_sale", "active_escrow"]);
+const RANK = { subscriber: 1, lead: 2, mql: 3, sql: 4, opportunity: 5, customer: 6 };
+
+function parseUsd(v) {
+  if (v === null || v === undefined) return null;
+  const n = Number(String(v).replace(/[^0-9.-]/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
+function switchMode(mode) {
+  document.getElementById("tabCrm").classList.toggle("active", mode === "crm");
+  document.getElementById("tabWp").classList.toggle("active", mode === "wp");
+  document.getElementById("viewCrm").style.display = mode === "crm" ? "grid" : "none";
+  document.getElementById("viewWp").style.display = mode === "wp" ? "grid" : "none";
+}
+
+function resetCrm() {
+  document.getElementById("crmInput").value = JSON.stringify(DEFAULT_CRM, null, 2);
+  runCrmAudit();
+}
+
+function runCrmAudit() {
+  const box = document.getElementById("crmFindings");
+  const met = document.getElementById("crmMetrics");
+  let data;
+  try {
+    data = JSON.parse(document.getElementById("crmInput").value);
+  } catch (e) {
+    box.innerHTML = `<div class="finding critical"><span class="badge critical">JSON Error</span>${e.message}</div>`;
+    return;
+  }
+  const now = Date.parse(data.now_utc);
+  const sla = Number(data.sla_minutes || 15);
+  const hsMap = new Map((data.hubspot_contacts || []).map(c => [String(c.email).toLowerCase(), c]));
+  const sfMap = new Map((data.salesforce_records || []).map(r => [String(r.Email).toLowerCase(), r]));
+  const findings = [];
+
+  for (const e of (data.gf_entries || [])) {
+    const email = String(e.email || "").trim().toLowerCase();
+    const ageMin = (now - Date.parse(e.submitted_at_utc)) / 60000;
+    if ((e.source_url || "").includes("gclid=") && !e.gf_hidden_gclid) {
+      findings.push({
+        sev: "high",
+        code: "MISSING_ATTRIBUTION_CHAIN",
+        detail: `Entry #${e.id} (${email}): URL carried gclid parameter, but Gravity Forms hidden field was blank on submit.`
+      });
+    }
+    const hs = hsMap.get(email);
+    const sf = sfMap.get(email);
+    if (ageMin >= sla && !hs) {
+      findings.push({
+        sev: "critical",
+        code: "ORPHANED_GF_LEAD",
+        detail: `Entry #${e.id} (${email}) submitted ${Math.round(ageMin)}m ago is missing in both HubSpot and Salesforce (check Zapier webhook task log).`
+      });
+      continue;
+    }
+    if (hs && ageMin >= sla && !sf) {
+      const badPicklist = e.exchange_window && !VALID_WINDOWS.has(e.exchange_window);
+      findings.push({
+        sev: "critical",
+        code: "SF_SYNC_MISSING_OR_REJECTED",
+        detail: `Entry #${e.id} (${email}) reached HubSpot (#${hs.hs_object_id}) but failed Salesforce sync${badPicklist ? ` — unmapped picklist value "${e.exchange_window}"` : ""}.`
+      });
+      continue;
+    }
+    if (hs && sf) {
+      if ((RANK[hs.lifecyclestage] || 0) < (RANK[hs.previous_lifecyclestage] || 0)) {
+        findings.push({
+          sev: "high",
+          code: "LIFECYCLE_REGRESSION",
+          detail: `${email}: HubSpot lifecycle regressed from "${hs.previous_lifecyclestage}" back to "${hs.lifecyclestage}" on form submit.`
+        });
+      }
+      const hv = parseUsd(hs.estimated_property_value);
+      const sv = parseUsd(sf.Estimated_Property_Value__c);
+      if (hv !== null && hv !== sv) {
+        findings.push({
+          sev: "medium",
+          code: "SF_FIELD_MAPPING_DRIFT",
+          detail: `${email}: HubSpot property value ($${hv.toLocaleString()}) != Salesforce Estimated_Property_Value__c (${sv === null ? "null" : "$" + sv.toLocaleString()}).`
+        });
+      }
+    }
+  }
+
+  const crit = findings.filter(f => f.sev === "critical").length;
+  met.innerHTML = `
+    <div class="metric"><div class="num">${(data.gf_entries || []).length}</div><div class="lbl">GF Entries Audited</div></div>
+    <div class="metric"><div class="num">${findings.length}</div><div class="lbl">Total Drift Issues</div></div>
+    <div class="metric"><div class="num" style="color:${crit ? 'var(--crit)' : 'var(--ok)'}">${crit}</div><div class="lbl">Critical Lead Drops</div></div>
+  `;
+  box.innerHTML = findings.length
+    ? findings.map(f => `<div class="finding ${f.sev}"><span class="badge ${f.sev}">${f.sev}</span><strong>${f.code}</strong><br/>${f.detail}</div>`).join("")
+    : `<div class="finding pass"><span class="badge pass">PASS</span>All Gravity Forms entries reconciled cleanly across HubSpot and Salesforce.</div>`;
+}
+
+function extractMarkers(raw) {
+  const matchAll = (re) => Array.from(new Set([...raw.matchAll(re)].map(m => m[1] || m[0]))).sort();
+  return {
+    gravity_forms_ids: matchAll(/\bid=["'](gform_\d+)["']/g),
+    gtm_containers: matchAll(/\bGTM-[A-Z0-9]{4,10}\b/g),
+    ga4_streams: matchAll(/\bG-[A-Z0-9]{6,12}\b/g),
+    hubspot_portals: matchAll(/js\.hs-scripts\.com\/(\d+)\.js/g),
+    elementor_layout: raw.includes("data-elementor-type") ? ["data-elementor-type"] : []
+  };
+}
+
+function runWpSmoke() {
+  const before = extractMarkers(document.getElementById("wpBefore").value);
+  const after = extractMarkers(document.getElementById("wpAfter").value);
+  const out = [];
+  for (const [k, vals] of Object.entries(before)) {
+    const missing = vals.filter(v => !after[k].includes(v));
+    if (missing.length) {
+      out.push(`<div class="finding critical"><span class="badge critical">Regression</span><strong>${k}</strong> missing after update: <code>${missing.join(", ")}</code></div>`);
+    }
+  }
+  document.getElementById("wpFindings").innerHTML = out.length
+    ? out.join("")
+    : `<div class="finding pass"><span class="badge pass">PASS · Safe to Deploy</span>All Gravity Forms IDs, GTM/GA4 tags, HubSpot portal scripts, and Elementor containers match pre-update baseline.</div>`;
+}
+
+function fixWpAfter() {
+  document.getElementById("wpAfter").value = BASELINE_HTML;
+  runWpSmoke();
+}
+
+document.getElementById("wpBefore").value = BASELINE_HTML;
+document.getElementById("wpAfter").value = BROKEN_AFTER_HTML;
+resetCrm();
+runWpSmoke();
+</script>
+</body>
+</html>

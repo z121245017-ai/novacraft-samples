@@ -1,0 +1,39 @@
+{
+  "name": "WPForms to Capsule CRM — Upsert, Non-Destructive Tag Merge & Linked Contact",
+  "flow": [
+    {
+      "id": 1,
+      "module": "webhooks:CustomWebHook",
+      "version": 1,
+      "metadata": { "note": "Receives WPForms submission (Webhooks Addon or lightweight wp_mail/wpforms_process_complete mu-plugin)" }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.capsulecrm.com/api/v2/parties/search?q={{lower(trim(1.email))}}&embed=tags,fields"
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "routes": [
+        {
+          "label": "Existing Contact -> PUT /api/v2/parties/{id} (Safe Tag Merge for Transpond)",
+          "filter": "{{length(2.data.parties) > 0}}"
+        },
+        {
+          "label": "New Contact -> POST /api/v2/parties",
+          "filter": "{{length(2.data.parties) = 0}}"
+        },
+        {
+          "label": "Secondary Contact Present -> Search/Upsert & Link Party ID",
+          "filter": "{{length(trim(1.secondary_email)) > 0 and lower(trim(1.secondary_email)) != lower(trim(1.email))}}"
+        }
+      ]
+    }
+  ]
+}

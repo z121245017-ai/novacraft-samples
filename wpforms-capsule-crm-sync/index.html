@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WPForms → Capsule CRM Router & Post-Event Field Reset Preview</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #556270;
+      --border: #d8e0e8;
+      --brand: #264653;
+      --brand-soft: #e9f2f4;
+      --ok: #067647;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 56px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .presets { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h2 { margin: 0 0 10px; font-size: 15.5px; }
+    pre {
+      margin: 0;
+      padding: 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fafbfc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .step {
+      border-left: 3px solid var(--brand);
+      padding: 8px 12px;
+      background: #f9fbfc;
+      margin-bottom: 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="pill">Make.com + Capsule CRM v2 + Transpond Sample</span>
+    <h1>WPForms → Capsule CRM Upsert, Tag Merge & Post-Event Reset</h1>
+    <p style="margin:0;color:var(--muted);font-size:14px;">
+      Interactive payload simulator covering existing/new contact routing, non-destructive Transpond tag merging,
+      linked second-person creation, and scheduled post-event field cleanup.
+    </p>
+  </header>
+
+  <div class="presets">
+    <button id="btn1" class="active" onclick="loadCase(1)">Case 1: Existing Contact + Second Linked Person (Transpond Tags Safe)</button>
+    <button id="btn2" onclick="loadCase(2)">Case 2: Brand-New Single Registrant</button>
+    <button id="btn3" onclick="loadCase(3)">Case 3: Scheduled Post-Event Field Cleanup (Scenario 2)</button>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2 id="leftTitle">Incoming WPForms Payload & Existing Capsule State</h2>
+      <pre id="leftJson"></pre>
+    </div>
+    <div class="panel">
+      <h2>Generated Capsule CRM v2 REST Operations</h2>
+      <div id="steps"></div>
+      <pre id="rightJson"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const CASES = {
+  1: {
+    title: "WPForms Payload + Existing Capsule Contact #70412",
+    input: {
+      existing_capsule_contact: {
+        id: 70412,
+        firstName: "Claire",
+        lastName: "Bennett",
+        tags: [{ name: "VIP-Client" }, { name: "Newsletter-Active" }],
+        fields: [{ definition: { name: "account_tier" }, value: "Gold" }]
+      },
+      wpforms_webhook: {
+        first_name: "Claire",
+        last_name: "Bennett",
+        email: "Claire.Bennett@Oakridge.test",
+        tags: ["Event-Autumn-Briefing-2026", "Transpond-Setup-Project"],
+        event_fields: {
+          event_name: "Autumn Briefing 2026",
+          event_end_date: "2026-11-25",
+          dietary_requirements: "Vegetarian",
+          session_track: "Morning Keynote"
+        },
+        secondary_first_name: "Liam",
+        secondary_last_name: "Hart",
+        secondary_email: "liam.hart@oakridge.test"
+      }
+    },
+    summary: [
+      "1. Search Capsule `/api/v2/parties/search?q=claire.bennett@oakridge.test` -> matched Party #70412.",
+      "2. Create secondary person `liam.hart@oakridge.test` via `POST /api/v2/parties` and link `linked_registration_party_id = 70412`.",
+      "3. Update Party #70412 via `PUT /api/v2/parties/70412` — preserves `VIP-Client` + `Newsletter-Active` and appends `Transpond-Setup-Project` so Transpond triggers project creation cleanly."
+    ],
+    output: [
+      {
+        method: "POST",
+        endpoint: "/api/v2/parties",
+        body: {
+          party: {
+            type: "person",
+            firstName: "Liam",
+            lastName: "Hart",
+            emailAddresses: [{ type: "Work", address: "liam.hart@oakridge.test" }],
+            tags: [{ name: "Event-Autumn-Briefing-2026" }],
+            fields: [
+              { definition: { name: "event_name" }, value: "Autumn Briefing 2026" },
+              { definition: { name: "linked_registration_party_id" }, value: "70412" }
+            ]
+          }
+        }
+      },
+      {
+        method: "PUT",
+        endpoint: "/api/v2/parties/70412",
+        body: {
+          party: {
+            firstName: "Claire",
+            lastName: "Bennett",
+            tags: [
+              { name: "VIP-Client" },
+              { name: "Newsletter-Active" },
+              { name: "Event-Autumn-Briefing-2026" },
+              { name: "Transpond-Setup-Project" }
+            ],
+            fields: [
+              { definition: { name: "account_tier" }, value: "Gold" },
+              { definition: { name: "event_name" }, value: "Autumn Briefing 2026" },
+              { definition: { name: "event_end_date" }, value: "2026-11-25" },
+              { definition: { name: "dietary_requirements" }, value: "Vegetarian" },
+              { definition: { name: "session_track" }, value: "Morning Keynote" },
+              { definition: { name: "linked_registration_party_id" }, value: "{{created_secondary_party_id}}" }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  2: {
+    title: "WPForms Payload (No Prior Capsule Match)",
+    input: {
+      existing_capsule_contact: null,
+      wpforms_webhook: {
+        first_name: "Hannah",
+        last_name: "price",
+        email: "hannah.price@northfield.test",
+        tags: ["Event-Spring-2027", "Transpond-Setup-Project"],
+        event_fields: {
+          event_name: "Spring Roundtable 2027",
+          event_end_date: "2027-03-14",
+          dietary_requirements: "None"
+        }
+      }
+    },
+    summary: [
+      "1. Search `/api/v2/parties/search` returns 0 matches -> routes to New Contact branch.",
+      "2. Creates single person record with Transpond trigger tag attached on creation."
+    ],
+    output: [
+      {
+        method: "POST",
+        endpoint: "/api/v2/parties",
+        body: {
+          party: {
+            type: "person",
+            firstName: "Hannah",
+            lastName: "price",
+            emailAddresses: [{ type: "Work", address: "hannah.price@northfield.test" }],
+            tags: [{ name: "Event-Spring-2027" }, { name: "Transpond-Setup-Project" }],
+            fields: [
+              { definition: { name: "event_name" }, value: "Spring Roundtable 2027" },
+              { definition: { name: "event_end_date" }, value: "2027-03-14" },
+              { definition: { name: "dietary_requirements" }, value: "None" }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  3: {
+    title: "Scheduled Daily Sweep (event_end_date < 2026-11-29)",
+    input: {
+      reference_date: "2026-11-29",
+      matched_party: {
+        id: 70412,
+        tags: ["VIP-Client", "Event-Autumn-Briefing-2026", "Transpond-Setup-Project"],
+        fields: {
+          account_tier: "Gold",
+          event_name: "Autumn Briefing 2026",
+          event_end_date: "2026-11-25",
+          dietary_requirements: "Vegetarian",
+          session_track: "Morning Keynote"
+        }
+      }
+    },
+    summary: [
+      "1. Daily Make scheduler queries Capsule parties where `event_end_date < today`.",
+      "2. Resets only transient event fields (`value: null`) while preserving `account_tier: Gold` and historical attendance/Transpond tags."
+    ],
+    output: [
+      {
+        method: "PUT",
+        endpoint: "/api/v2/parties/70412",
+        body: {
+          party: {
+            fields: [
+              { definition: { name: "event_name" }, value: null },
+              { definition: { name: "event_end_date" }, value: null },
+              { definition: { name: "dietary_requirements" }, value: null },
+              { definition: { name: "session_track" }, value: null }
+            ]
+          }
+        }
+      }
+    ]
+  }
+};
+
+function loadCase(n) {
+  [1, 2, 3].forEach(i => document.getElementById("btn" + i).classList.toggle("active", i === n));
+  const c = CASES[n];
+  document.getElementById("leftTitle").textContent = c.title;
+  document.getElementById("leftJson").textContent = JSON.stringify(c.input, null, 2);
+  document.getElementById("steps").innerHTML = c.summary.map(s => `<div class="step">${s}</div>`).join("");
+  document.getElementById("rightJson").textContent = JSON.stringify(c.output, null, 2);
+}
+loadCase(1);
+</script>
+</body>
+</html>

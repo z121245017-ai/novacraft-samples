@@ -1,0 +1,38 @@
+{
+  "name": "Capsule CRM — Scheduled Post-Event Custom Field Reset",
+  "scheduling": { "type": "daily", "time": "02:00" },
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.capsulecrm.com/api/v2/parties/filters/results?embed=tags,fields",
+        "body": {
+          "filter": {
+            "conditions": [
+              { "field": "custom:event_end_date", "operator": "is before", "value": "{{formatDate(now; 'YYYY-MM-DD')}}" }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": { "array": "{{1.data.parties}}" }
+    },
+    {
+      "id": 3,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "method": "PUT",
+        "url": "https://api.capsulecrm.com/api/v2/parties/{{2.id}}",
+        "note": "Sets transient event custom fields to null while keeping permanent contact fields and Transpond/attendance tags intact"
+      }
+    }
+  ]
+}
