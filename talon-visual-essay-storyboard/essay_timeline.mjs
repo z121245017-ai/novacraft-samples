@@ -146,3 +146,49 @@ export const SAMPLE_60S_SCRIPT = [
     ]
   }
 ];
+
+export const TALON_48S_PROTEIN_ESSAY = [
+  {
+    id: "diaas-bioavailability-gap",
+    start: "00:00",
+    end: "00:12",
+    layout: "diaas-horizontal-bars",
+    headline: "25g on the Label != 25g Usable Amino Acids",
+    voiceover: "Label protein grams rarely equal absorbed amino acids. By DIAAS score, whole eggs hit 1.13 and whey 1.09, while pea scores 0.82 and gluten 0.25.",
+    beats: ["hook_header", "diaas_bars_grow", "lysine_bottleneck_callout", "gap_summary"],
+    metrics: [
+      { label: "Whole Egg (Complete Reference)", value: 113, unit: "% DIAAS eq." },
+      { label: "Whey Protein Isolate", value: 109, unit: "% DIAAS eq." },
+      { label: "Pea Protein Isolate", value: 82, unit: "% DIAAS eq." },
+      { label: "Wheat Gluten (Lysine Limited)", value: 25, unit: "% DIAAS eq." }
+    ]
+  },
+  {
+    id: "leucine-digestion-kinetics",
+    start: "00:12",
+    end: "00:28",
+    layout: "leucine-kinetics-curve",
+    headline: "Digestion Kinetics: 5-Hour Plasma Leucine Curve",
+    voiceover: "Fast whey spikes sharply at hour one to trigger synthesis, while whole eggs and micellar casein release steadily through hours three to five.",
+    beats: ["axes_and_mps_threshold", "whey_1h_spike", "3h_crossover", "5h_sustained_floor"],
+    metrics: [
+      { label: "Whey Isolate @ 1.0h Peak", value: 535, unit: "umol/L" },
+      { label: "Whole Egg / Casein @ 5.0h Floor", value: 260, unit: "umol/L" }
+    ]
+  },
+  {
+    id: "nutrition-tier-list-s-to-c",
+    start: "00:28",
+    end: "00:48",
+    layout: "tier-list-matrix",
+    headline: "Protein Quality & Micronutrient Tier List (S to C)",
+    voiceover: "Whole eggs and whey isolate anchor S-tier, Greek yogurt and wild salmon earn A-tier, blended plants land in B-tier, and standalone collagen or gluten stay in C-tier.",
+    beats: ["s_tier_snap", "a_tier_snap", "b_tier_snap", "c_tier_snap", "takeaway_lock"],
+    metrics: [
+      { label: "S-Tier Net Bioavailable Score", value: 96, unit: "pts" },
+      { label: "A-Tier Whole-Food Co-Nutrient Score", value: 89, unit: "pts" },
+      { label: "B-Tier Complementary Plant Blend", value: 79, unit: "pts" },
+      { label: "C-Tier Standalone Incomplete Source", value: 34, unit: "pts" }
+    ]
+  }
+];

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   SAMPLE_60S_SCRIPT,
+  TALON_48S_PROTEIN_ESSAY,
   easeOutCubic,
   evaluateFrameState,
   parseTimecodeSec,
@@ -53,4 +54,28 @@ test("evaluateFrameState produces deterministic 60fps interpolated bar metrics",
   assert.equal(fMid.sceneId, "food-matrix-eggs");
   assert.equal(fMid.metrics[0].renderedValue, 18);
   assert.equal(fMid.metrics[1].renderedValue, 76);
+});
+
+test("TALON_48S_PROTEIN_ESSAY passes strict <=4s visual-beat pacing and 48s continuity", () => {
+  const report = validateEssayTimeline(TALON_48S_PROTEIN_ESSAY, 4.0);
+  assert.equal(report.valid, true);
+  assert.equal(report.totalDurationSec, 48);
+  assert.equal(report.sceneCount, 3);
+  assert.deepEqual(report.issues, []);
+});
+
+test("evaluateFrameState tracks 60fps Talon 48s scenes across DIAAS, Leucine, and Tier List", () => {
+  const s1 = evaluateFrameState(TALON_48S_PROTEIN_ESSAY, 9.5, 60);
+  assert.equal(s1.sceneId, "diaas-bioavailability-gap");
+  assert.equal(s1.frameNumber, 570);
+  assert.equal(s1.metrics[0].renderedValue, 113);
+  assert.equal(s1.metrics[3].renderedValue, 25);
+
+  const s2 = evaluateFrameState(TALON_48S_PROTEIN_ESSAY, 20.0, 60);
+  assert.equal(s2.sceneId, "leucine-digestion-kinetics");
+  assert.equal(s2.frameNumber, 1200);
+
+  const s3 = evaluateFrameState(TALON_48S_PROTEIN_ESSAY, 42.0, 60);
+  assert.equal(s3.sceneId, "nutrition-tier-list-s-to-c");
+  assert.equal(s3.frameNumber, 2520);
 });

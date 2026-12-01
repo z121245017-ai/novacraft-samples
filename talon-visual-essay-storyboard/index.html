@@ -3,31 +3,129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2D Nutrition Visual Essay — 60s Motion Graphics Prototype</title>
+  <title>2D Nutrition Visual Essay — 1080p60 Rendered Sample &amp; Timeline Engine</title>
   <style>
     :root {
-      --bg: #f4f5f0;
-      --panel: #ffffff;
-      --ink: #1b2420;
-      --muted: #58655e;
-      --border: #d7ddd9;
-      --accent: #2d6a4f;
-      --warm: #c86d3b;
+      --bg: #0f1319;
+      --panel: #14181f;
+      --card: #1b212b;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(226, 232, 240, 0.11);
+      --accent: #34d399;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
+      line-height: 1.55;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 48px; }
-    .stage-card {
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 18px 56px; }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    h1 {
+      margin: 6px 0 8px;
+      font-size: 26px;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+    .lead {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 860px;
+    }
+    .hero-card, .stage-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 6px 24px rgba(27, 36, 32, 0.05);
+      margin-bottom: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .video-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #14181f;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(226, 232, 240, 0.09);
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #14181f;
+    }
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--accent);
+      color: #052e1e;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .spec-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .spec-box strong {
+      display: block;
+      color: #f8fafc;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    .swatch {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 3px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #f8fafc;
     }
     canvas {
       width: 100%;
@@ -35,6 +133,7 @@
       border-radius: 10px;
       display: block;
       background: #18221e;
+      border: 1px solid var(--border);
     }
     .controls {
       display: flex;
@@ -43,67 +142,103 @@
       margin-top: 14px;
       flex-wrap: wrap;
     }
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: #e8edea;
-      color: var(--ink);
-    }
     input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--accent); }
     .vo-box {
       margin-top: 14px;
       padding: 14px 16px;
       border-radius: 10px;
-      background: #f8faf8;
+      background: var(--card);
       border: 1px solid var(--border);
       font-size: 14.5px;
-      line-height: 1.55;
     }
     .cues {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
     @media (max-width: 720px) { .cues { grid-template-columns: 1fr; } }
     .cue {
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 10px 12px;
-      background: var(--panel);
+      background: var(--card);
       cursor: pointer;
       font-size: 13px;
+      color: #cbd5e1;
     }
-    .cue.active { border-color: var(--accent); background: #edf5f0; }
+    .cue.active { border-color: var(--accent); background: rgba(52, 211, 153, 0.1); color: #f8fafc; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #93c5fd;
+    }
   </style>
 </head>
 <body>
 <div class="wrap">
-  <div style="margin-bottom:16px;">
-    <div style="font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.05em;">
-      60-Second Educational Visual Essay Sample · Calm 2D Motion Graphics
-    </div>
-    <h1 style="margin:4px 0 6px;font-size:22px;">Why Raw Milligrams Mislead: Food Matrix & Micronutrient Absorption</h1>
-    <p style="margin:0;color:var(--muted);font-size:14px;">
-      Built from voiceover + rough script cues only (zero raw camera footage). Clean kinetic typography, smooth cubic-bezier motion, and uncluttered data metaphors.
+  <div>
+    <div class="eyebrow">2D Educational Visual Essay Sample · Zero Camera Footage · 1920×1080 @ 60fps</div>
+    <h1>Protein Bioavailability, 5-Hour Leucine Kinetics &amp; S–C Tier List</h1>
+    <p class="lead">
+      Rendered directly from voiceover audio + script notes into calm, high-legibility 2D nutrition data graphics, smooth cubic-bezier motion curves, and tier-list card animations without flashy distractions.
     </p>
   </div>
 
+  <!-- Above-the-Fold Native 1080p60 Master Video Player -->
+  <div class="hero-card">
+    <div class="video-shell">
+      <video
+        id="masterVideo"
+        src="./talon_nutrition_2d_sample_1080p60.mp4"
+        controls
+        playsinline
+        preload="metadata"
+      ></video>
+    </div>
+
+    <div class="action-bar">
+      <button id="heroPlayBtn" type="button" onclick="toggleMasterVideo()">&#9654; Play 1080p60 Sample (w/ Voiceover)</button>
+      <button class="secondary" type="button" onclick="jumpVideo(0)">00:00 · Scene 1: DIAAS Bars</button>
+      <button class="secondary" type="button" onclick="jumpVideo(12)">00:12 · Scene 2: 0–5h Leucine Curve</button>
+      <button class="secondary" type="button" onclick="jumpVideo(28)">00:28 · Scene 3: S–C Tier List</button>
+      <a href="./talon_nutrition_2d_sample_1080p60.mp4" download style="margin-left:auto;color:var(--sky);font-size:13px;font-weight:600;text-decoration:none;">Download MP4 (1080p60) &darr;</a>
+    </div>
+
+    <div class="spec-grid">
+      <div class="spec-box">
+        <strong>Mastering &amp; Audio Specs</strong>
+        <code>1920×1080 @ 60 fps</code> progressive H.264 (<code>yuv420p</code>) + <code>48 kHz</code> stereo AAC calibrated via two-pass linear EBU R128 to <code>-16.0 LUFS</code> (<code>&lt;= -1.5 dBTP</code>), zero black frames.
+      </div>
+      <div class="spec-box">
+        <strong>Eye-Friendly Warm-Slate Palette</strong>
+        <span class="swatch" style="background:#14181F;"></span><code>#14181F</code> base ·
+        <span class="swatch" style="background:#34D399;"></span><code>#34D399</code> S-tier ·
+        <span class="swatch" style="background:#38BDF8;"></span><code>#38BDF8</code> fast curve ·
+        <span class="swatch" style="background:#F59E0B;"></span><code>#F59E0B</code> slow matrix. Lifted dark charcoal avoids harsh pure-black glare.
+      </div>
+      <div class="spec-box">
+        <strong>Transparent Production Pipeline</strong>
+        Programmatic 2D HTML5 Canvas motion engine + headless Chromium deterministic 60fps frame capture + FFmpeg mastering (exports MP4 or ProRes 422 for hybrid DaVinci Resolve finishing).
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Timeline Scrubber Prototype -->
   <div class="stage-card">
+    <h2 class="section-title">Interactive 60fps Script-to-Motion Scrubber (Secondary Concept Sandbox)</h2>
+    <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
+      Scrub any timestamp below to inspect how rough script cues map deterministically to interpolated nutrient uptake bars.
+    </p>
     <canvas id="stage" width="1280" height="720"></canvas>
     <div class="controls">
-      <button id="playBtn" onclick="togglePlay()">Play 60s Preview</button>
-      <button class="secondary" onclick="seekTo(0)">Restart</button>
-      <input type="range" id="scrubber" min="0" max="60" step="0.05" value="0" oninput="seekTo(this.value)" />
-      <span id="clock" style="font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:600;">00:00.0 / 01:00.0</span>
+      <button id="playBtn" type="button" onclick="togglePlay()">Play Interactive Canvas</button>
+      <button class="secondary" type="button" onclick="seekTo(0)">Restart</button>
+      <input type="range" id="scrubber" min="0" max="60" step="0.05" value="2.4" oninput="seekTo(this.value)" />
+      <span id="clock" style="font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:600;">00:02.4 / 01:00.0</span>
     </div>
     <div class="vo-box">
       <strong style="color:var(--accent);">Voiceover Transcript Sync:</strong>
@@ -112,6 +247,31 @@
     <div class="cues" id="cueGrid"></div>
   </div>
 </div>
+
+<script>
+  const masterVideo = document.getElementById("masterVideo");
+  const heroPlayBtn = document.getElementById("heroPlayBtn");
+
+  window.toggleMasterVideo = () => {
+    if (masterVideo.paused || masterVideo.ended) {
+      masterVideo.play();
+    } else {
+      masterVideo.pause();
+    }
+  };
+
+  window.jumpVideo = (sec) => {
+    masterVideo.currentTime = sec;
+    masterVideo.play();
+  };
+
+  masterVideo.addEventListener("play", () => {
+    heroPlayBtn.textContent = "Pause 1080p60 Sample";
+  });
+  masterVideo.addEventListener("pause", () => {
+    heroPlayBtn.textContent = "\u25B6 Play 1080p60 Sample (w/ Voiceover)";
+  });
+</script>
 
 <script type="module">
 import { SAMPLE_60S_SCRIPT, evaluateFrameState, parseTimecodeSec } from "./essay_timeline.mjs";
@@ -145,36 +305,31 @@ function drawFrame(sec) {
   const w = canvas.width;
   const h = canvas.height;
 
-  // Soft dark slate-sage background (easy on the eyes, zero harsh neon)
-  ctx.fillStyle = "#18221e";
+  ctx.fillStyle = "#14181F";
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle grid lines
   ctx.strokeStyle = "rgba(255,255,255,0.04)";
   ctx.lineWidth = 1;
   for (let x = 80; x < w; x += 80) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
   }
 
-  // Chapter pill
   const yOffset = (1 - state.enterEase) * 22;
   ctx.globalAlpha = Math.max(0.15, state.enterEase);
-  ctx.fillStyle = "rgba(116, 198, 157, 0.16)";
+  ctx.fillStyle = "rgba(52, 211, 153, 0.16)";
   ctx.beginPath();
-  ctx.roundRect(76, 62 + yOffset, 250, 34, 17);
+  ctx.roundRect(76, 62 + yOffset, 260, 34, 17);
   ctx.fill();
 
-  ctx.fillStyle = "#95d5b2";
+  ctx.fillStyle = "#6ee7b7";
   ctx.font = "600 15px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText(`CHAPTER ${state.sceneIndex + 1} OF 4 · ${state.layout.toUpperCase()}`, 94, 84 + yOffset);
 
-  // Headline
-  ctx.fillStyle = "#f4f7f5";
-  ctx.font = "700 38px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "700 36px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText(state.headline, 76, 152 + yOffset);
 
-  // Animated comparison cards & clean horizontal bars
-  const colors = ["#74c69d", "#e09f67"];
+  const colors = ["#34d399", "#f59e0b"];
   state.metrics.forEach((m, i) => {
     const top = 235 + i * 155;
     ctx.fillStyle = "rgba(255,255,255,0.05)";
@@ -182,7 +337,7 @@ function drawFrame(sec) {
     ctx.roundRect(76, top, w - 152, 122, 14);
     ctx.fill();
 
-    ctx.fillStyle = "#d8e2dc";
+    ctx.fillStyle = "#e2e8f0";
     ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
     ctx.fillText(m.label, 106, top + 44);
 
@@ -192,7 +347,6 @@ function drawFrame(sec) {
     ctx.fillText(`${m.renderedValue} ${m.unit}`, w - 106, top + 44);
     ctx.textAlign = "left";
 
-    // Bar track
     const barX = 106;
     const barW = w - 212;
     ctx.fillStyle = "rgba(255,255,255,0.09)";
@@ -207,11 +361,10 @@ function drawFrame(sec) {
     ctx.fill();
   });
 
-  // Bottom progress bar
   ctx.globalAlpha = 1;
   ctx.fillStyle = "rgba(255,255,255,0.12)";
   ctx.fillRect(76, h - 54, w - 152, 6);
-  ctx.fillStyle = "#74c69d";
+  ctx.fillStyle = "#34d399";
   ctx.fillRect(76, h - 54, (w - 152) * (sec / 60), 6);
 
   voText.textContent = `"${state.voiceover}"`;
@@ -231,7 +384,7 @@ function tick(ts) {
   if (currentSec >= 60) {
     currentSec = 60;
     playing = false;
-    playBtn.textContent = "Play 60s Preview";
+    playBtn.textContent = "Play Interactive Canvas";
   }
   drawFrame(currentSec);
   if (playing) requestAnimationFrame(tick);
@@ -241,7 +394,7 @@ window.togglePlay = () => {
   if (currentSec >= 60) currentSec = 0;
   playing = !playing;
   lastTs = 0;
-  playBtn.textContent = playing ? "Pause" : "Play 60s Preview";
+  playBtn.textContent = playing ? "Pause" : "Play Interactive Canvas";
   if (playing) requestAnimationFrame(tick);
 };
 
